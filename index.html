@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8M – Día Internacional de la Mujer | CMC</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        // Configuración de Tailwind para soportar modo oscuro por clase
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <style>
+        :root {
+            --color-primary: #00acb6;
+            --color-secondary: #81358a;
+            --color-accent: #9c61a4;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .primary-bg { background-color: var(--color-primary); }
+        .secondary-bg { background-color: var(--color-secondary); }
+        .accent-text { color: var(--color-accent); }
+        .primary-text { color: var(--color-primary); }
+        .secondary-border { border-color: var(--color-secondary); }
+
+        /* Barra de progreso personalizada */
+        #progress-bar {
+            height: 4px;
+            width: 0%;
+            background: linear-gradient(to right, var(--color-primary), var(--color-secondary));
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 100;
+            transition: width 0.1s ease-out;
+        }
+
+        /* Contenedor de Video Responsivo */
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 */
+            height: 0;
+            overflow: hidden;
+        }
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 0.5rem;
+        }
+
+        /* Personalización de Acordeón */
+        details summary::-webkit-details-marker {
+            display: none;
+        }
+        details[open] summary svg {
+            transform: rotate(180deg);
+        }
+
+        /* Enlace de TOC Activo */
+        .toc-link.active {
+            color: var(--color-secondary);
+            font-weight: 700;
+            border-left: 4px solid var(--color-secondary);
+            padding-left: 1rem;
+        }
+
+        #back-to-top {
+            display: none;
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-300">
+
+    <div id="progress-bar" role="progressbar" aria-label="Progreso del curso"></div>
+
+    <!-- Encabezado -->
+    <header class="sticky top-0 z-40 w-full bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Botón de Menú Móvil -->
+            <button id="mobile-menu-btn" class="lg:hidden p-2 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300" aria-label="Abrir menú">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
+
+            <!-- Logo -->
+            <div class="flex items-center">
+                <img src="https://i.imgur.com/wNPXExU.png" alt="Logotipo Centro Médico Carrillo" class="h-10 w-auto">
+            </div>
+
+            <!-- Búsqueda -->
+            <div class="flex-1 max-w-md hidden md:block">
+                <div class="relative">
+                    <input type="text" id="search-input" placeholder="Buscar en el curso..." 
+                        class="w-full pl-10 pr-4 py-2 rounded-full border border-slate-200 dark:border-slate-700 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]">
+                    <svg class="absolute left-3 top-2.5 h-5 w-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Selector de Tema -->
+            <button id="theme-toggle" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors" aria-label="Cambiar modo">
+                <!-- Icono Sol (se muestra en modo oscuro) -->
+                <svg id="sun-icon" class="h-5 w-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 18v1m9-9h1M3 12h1m15.364-6.364l.707.707M6.343 17.657l.707.707M16.95 16.95l.707.707M7.636 7.636l.707.707M12 8a4 4 0 110 8 4 4 0 010-8z" />
+                </svg>
+                <!-- Icono Luna (se muestra en modo claro) -->
+                <svg id="moon-icon" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col lg:flex-row gap-8">
+        
+        <!-- Sidebar TOC (Escritorio) -->
+        <aside class="hidden lg:block w-72 shrink-0">
+            <nav class="sticky top-24 space-y-2" aria-label="Índice de contenidos">
+                <p class="text-sm font-semibold uppercase text-slate-500 mb-4 px-2">Módulos del Curso</p>
+                <a href="#inicio" class="toc-link block px-4 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">Introducción</a>
+                <a href="#modulo1" class="toc-link block px-4 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">1. ¿Qué es el 8M?</a>
+                <a href="#modulo2" class="toc-link block px-4 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">2. Historia</a>
+                <a href="#modulo3" class="toc-link block px-4 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">3. ¿Por qué se conmemora?</a>
+                <a href="#modulo4" class="toc-link block px-4 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">4. Situación Actual</a>
+                <a href="#modulo5" class="toc-link block px-4 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">5. Ámbito Laboral</a>
+                <a href="#modulo6" class="toc-link block px-4 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">6. Acciones CMC</a>
+                <a href="#modulo7" class="toc-link block px-4 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">7. Sector Salud</a>
+                <a href="#evaluacion" class="toc-link block px-4 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">Evaluación Final</a>
+                <a href="#reflexion" class="toc-link block px-4 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">Reflexión Final</a>
+            </nav>
+        </aside>
+
+        <!-- Contenido Principal -->
+        <main class="flex-1 space-y-16">
+            
+            <!-- Hero / Introducción -->
+            <section id="inicio" class="scroll-mt-24 bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+                <div class="flex items-center gap-4 mb-6">
+                    <span class="p-3 rounded-xl secondary-bg text-white">
+                        <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+                    </span>
+                    <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white">8M – Día Internacional de la Mujer</h1>
+                </div>
+                <h2 class="text-xl font-semibold primary-text mb-4">Centro Médico Carrillo (CMC)</h2>
+                <div class="prose dark:prose-invert max-w-none">
+                    <h3 class="text-lg font-bold">Objetivo del curso</h3>
+                    <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
+                        Sensibilizar a todo el personal de CMC sobre el significado del Día Internacional de la Mujer, su origen histórico, la importancia de la igualdad de género y las acciones que podemos implementar en nuestro entorno laboral y social para promover el respeto, la equidad y la prevención de la violencia contra las mujeres.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Módulo 1 -->
+            <section id="modulo1" class="scroll-mt-24 space-y-6">
+                <h2 class="text-2xl font-bold flex items-center gap-2">
+                    <span class="w-8 h-8 flex items-center justify-center rounded-full secondary-bg text-white text-sm">1</span>
+                    ¿Qué es el Día Internacional de la Mujer?
+                </h2>
+                
+                <article class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+                    <p class="mb-4">El Día Internacional de la Mujer, conmemorado cada 8 de marzo, es una fecha reconocida mundialmente para reflexionar sobre la lucha histórica de las mujeres por la igualdad de derechos, la justicia, el respeto y la participación en la sociedad.</p>
+                    
+                    <details class="group bg-slate-50 dark:bg-slate-900/50 rounded-xl p-4 mb-4 border border-slate-100 dark:border-slate-800">
+                        <summary class="flex items-center justify-between font-semibold cursor-pointer">
+                            <span>Definición y propósito del 8M</span>
+                            <svg class="w-5 h-5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                        </summary>
+                        <ul class="mt-4 space-y-2 list-disc list-inside text-slate-600 dark:text-slate-400">
+                            <li>Reconocer las contribuciones de las mujeres en todos los ámbitos.</li>
+                            <li>Recordar las luchas sociales por derechos laborales y civiles.</li>
+                            <li>Reflexionar sobre la desigualdad de género que aún persiste.</li>
+                            <li>Promover acciones para lograr una sociedad más justa e igualitaria.</li>
+                        </ul>
+                    </details>
+
+                    <div class="bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-400 p-4 mb-6">
+                        <p class="text-sm font-medium">Reconocimiento internacional</p>
+                        <p class="text-xs mt-1">Reconocido oficialmente por la ONU en 1975 durante el Año Internacional de la Mujer.</p>
+                    </div>
+
+                    <div class="video-container">
+                        <iframe src="https://www.youtube.com/embed/mrhynu2jqTM" title="Video 8M" allowfullscreen></iframe>
+                    </div>
+                </article>
+            </section>
+
+            <!-- Módulo 2 -->
+            <section id="modulo2" class="scroll-mt-24 space-y-6">
+                <h2 class="text-2xl font-bold flex items-center gap-2">
+                    <span class="w-8 h-8 flex items-center justify-center rounded-full secondary-bg text-white text-sm">2</span>
+                    Historia del 8 de marzo
+                </h2>
+                <article class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+                    <p class="mb-6">El origen está relacionado con movimientos sociales del siglo XIX y XX, donde las mujeres enfrentaban jornadas excesivas y salarios ínfimos.</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div class="p-4 bg-red-50 dark:bg-red-900/20 rounded-xl border-l-4 border-red-400">
+                            <h4 class="font-bold text-red-700 dark:text-red-400 mb-2">Incendio Triangle Shirtwaist</h4>
+                            <p class="text-sm">En 1911, 146 trabajadores (mayoría mujeres jóvenes) murieron en NY por puertas cerradas durante un incendio.</p>
+                        </div>
+                        <div class="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-xl border-l-4 border-purple-400">
+                            <h4 class="font-bold text-purple-700 dark:text-purple-400 mb-2">Clara Zetkin</h4>
+                            <p class="text-sm">Activista que propuso el día en 1910 durante la Conferencia Internacional de Mujeres Socialistas.</p>
+                        </div>
+                    </div>
+
+                    <details class="group bg-slate-50 dark:bg-slate-900/50 rounded-xl p-4 mb-4">
+                        <summary class="flex items-center justify-between font-semibold cursor-pointer">
+                            <span>Demandas de las primeras protestas</span>
+                            <svg class="w-5 h-5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                        </summary>
+                        <p class="mt-4 text-sm text-slate-600 dark:text-slate-400">Exigían: mejores condiciones laborales, derecho al voto, igualdad salarial y reducción de la jornada.</p>
+                    </details>
+                    
+                    <p class="mt-4 text-slate-600 dark:text-slate-400 italic">Estos hitos marcaron el inicio de una lucha global que continúa transformando sociedades hasta el día de hoy.</p>
+                </article>
+            </section>
+
+            <!-- Módulo 3 -->
+            <section id="modulo3" class="scroll-mt-24 space-y-6">
+                <h2 class="text-2xl font-bold flex items-center gap-2">
+                    <span class="w-8 h-8 flex items-center justify-center rounded-full secondary-bg text-white text-sm">3</span>
+                    ¿Por qué se conmemora el 8M?
+                </h2>
+                <article class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+                    <p class="mb-4">Se conmemora para recordar las limitaciones legales y sociales que impedían a las mujeres participar en igualdad.</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div class="space-y-2">
+                            <h4 class="font-bold accent-text">Logros Históricos:</h4>
+                            <ul class="text-sm space-y-1">
+                                <li>✓ Voto y educación</li>
+                                <li>✓ Derecho al trabajo</li>
+                                <li>✓ Decisión sobre salud</li>
+                                <li>✓ Cargos públicos</li>
+                            </ul>
+                        </div>
+                        <div class="space-y-2">
+                            <h4 class="font-bold text-red-500">Retos Actuales:</h4>
+                            <ul class="text-sm space-y-1">
+                                <li>✗ Brecha salarial</li>
+                                <li>✗ Violencia de género</li>
+                                <li>✗ Discriminación laboral</li>
+                                <li>✗ Falta de representación</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="video-container">
+                        <iframe src="https://www.youtube.com/embed/J5ymLXctBAw" title="Video Por qué 8M" allowfullscreen></iframe>
+                    </div>
+                </article>
+            </section>
+
+            <!-- Módulo 4 -->
+            <section id="modulo4" class="scroll-mt-24 space-y-6">
+                <h2 class="text-2xl font-bold flex items-center gap-2">
+                    <span class="w-8 h-8 flex items-center justify-center rounded-full secondary-bg text-white text-sm">4</span>
+                    Situación actual de las mujeres
+                </h2>
+                <article class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+                    <div class="space-y-6">
+                        <div class="p-6 bg-slate-50 dark:bg-slate-900/50 rounded-2xl">
+                            <h3 class="font-bold text-xl mb-3">Desigualdad Laboral</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-400">Persiste la menor paga por igual trabajo, menos acceso a liderazgo y discriminación por maternidad.</p>
+                        </div>
+                        <div class="p-6 bg-slate-50 dark:bg-slate-900/50 rounded-2xl">
+                            <h3 class="font-bold text-xl mb-3">Tipos de Violencia</h3>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1 bg-white dark:bg-slate-800 rounded-full border text-xs">Física</span>
+                                <span class="px-3 py-1 bg-white dark:bg-slate-800 rounded-full border text-xs">Psicológica</span>
+                                <span class="px-3 py-1 bg-white dark:bg-slate-800 rounded-full border text-xs">Económica</span>
+                                <span class="px-3 py-1 bg-white dark:bg-slate-800 rounded-full border text-xs">Sexual</span>
+                                <span class="px-3 py-1 bg-white dark:bg-slate-800 rounded-full border text-xs">Acoso Laboral</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </section>
+
+            <!-- Módulos 5, 6, 7 -->
+            <section id="modulo5" class="scroll-mt-24 space-y-6">
+                <h2 class="text-2xl font-bold flex items-center gap-2">
+                    <span class="w-8 h-8 flex items-center justify-center rounded-full secondary-bg text-white text-sm">5</span>
+                    El 8M en el ámbito laboral
+                </h2>
+                <article class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+                    <p>En instituciones de salud como CMC, es clave fomentar: respeto, igualdad de oportunidades, ambientes seguros y tolerancia cero al acoso.</p>
+                </article>
+            </section>
+
+            <section id="modulo6" class="scroll-mt-24 space-y-6">
+                <h2 class="text-2xl font-bold flex items-center gap-2">
+                    <span class="w-8 h-8 flex items-center justify-center rounded-full secondary-bg text-white text-sm">6</span>
+                    ¿Qué podemos hacer en CMC?
+                </h2>
+                <article class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-3">
+                            <h4 class="font-bold primary-text">Individualmente:</h4>
+                            <ul class="text-sm list-disc list-inside">
+                                <li>Evitar comentarios discriminatorios</li>
+                                <li>Reconocer aportes</li>
+                                <li>Escuchar y apoyar</li>
+                            </ul>
+                        </div>
+                        <div class="space-y-3">
+                            <h4 class="font-bold primary-text">Como equipo:</h4>
+                            <ul class="text-sm list-disc list-inside">
+                                <li>Promover igualdad</li>
+                                <li>Denunciar acoso</li>
+                                <li>Respetar diversidad</li>
+                            </ul>
+                        </div>
+                    </div>
+                </article>
+            </section>
+
+            <section id="modulo7" class="scroll-mt-24 space-y-6">
+                <h2 class="text-2xl font-bold flex items-center gap-2">
+                    <span class="w-8 h-8 flex items-center justify-center rounded-full secondary-bg text-white text-sm">7</span>
+                    El papel del sector salud
+                </h2>
+                <article class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+                    <p class="mb-4">El personal de salud tiene una responsabilidad social inmensa:</p>
+                    <div class="p-4 bg-[var(--color-primary)] text-white rounded-xl">
+                        "Debemos garantizar un trato digno, sensibilidad ante la violencia y promover la igualdad en nuestra comunidad."
+                    </div>
+                </article>
+            </section>
+
+            <!-- Evaluación Final -->
+            <section id="evaluacion" class="scroll-mt-24 space-y-6">
+                <h2 class="text-2xl font-bold flex items-center gap-2">
+                    <svg class="w-8 h-8 secondary-bg text-white p-1.5 rounded-full" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    Evaluación de Conocimientos
+                </h2>
+                <article class="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm border-2 border-[var(--color-secondary)] text-center">
+                    <h3 class="text-xl font-bold mb-4">¡Has llegado al final de los contenidos!</h3>
+                    <p class="text-slate-600 dark:text-slate-400 mb-8 max-w-2xl mx-auto">
+                        Para completar el curso y registrar tu participación, es necesario realizar una breve evaluación sobre los temas tratados. Haz clic en el siguiente botón para acceder al formulario:
+                    </p>
+                    <a href="https://docs.google.com/forms/d/e/1FAIpQLSdUjkN8FFI6oVYVo76UNlbV9uzObUl8AdsbL8n8yG-8y1dtyQ/viewform?usp=publish-editor" 
+                       target="_blank" 
+                       rel="noopener noreferrer"
+                       class="inline-flex items-center px-8 py-4 bg-[var(--color-secondary)] text-white font-bold rounded-full hover:scale-105 transition-transform shadow-lg hover:shadow-xl">
+                        Acceder a la Evaluación
+                        <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                    </a>
+                </article>
+            </section>
+
+            <!-- Reflexión Final -->
+            <section id="reflexion" class="scroll-mt-24 bg-[var(--color-secondary)] text-white p-10 rounded-3xl shadow-xl text-center">
+                <h2 class="text-3xl font-bold mb-6">Reflexión Final</h2>
+                <p class="text-lg leading-relaxed mb-8">
+                    La igualdad de género no es solo un tema de mujeres: es un compromiso de toda la sociedad. En Centro Médico Carrillo, cada acción cuenta para crear un entorno de respeto y dignidad.
+                </p>
+                <div class="inline-block p-4 bg-white/10 backdrop-blur-md rounded-2xl border border-white/20">
+                    ¡Gracias por tu participación y compromiso!
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Navegación Móvil -->
+    <div id="mobile-overlay" class="fixed inset-0 bg-slate-900/50 z-50 hidden backdrop-blur-sm"></div>
+    <aside id="mobile-drawer" class="fixed top-0 left-0 h-full w-80 bg-white dark:bg-slate-900 z-50 transform -translate-x-full transition-transform duration-300 overflow-y-auto">
+        <div class="p-6 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center">
+            <h2 class="font-bold dark:text-white">Contenidos</h2>
+            <button id="close-drawer" class="p-2 dark:text-slate-400" aria-label="Cerrar menú">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+        </div>
+        <nav id="mobile-nav-links" class="p-4 space-y-2">
+            <!-- Dinámicamente copiado -->
+        </nav>
+    </aside>
+
+    <!-- Volver arriba -->
+    <button id="back-to-top" class="p-3 rounded-full secondary-bg text-white shadow-lg hover:scale-110 transition-transform focus:outline-none" aria-label="Volver arriba">
+        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" /></svg>
+    </button>
+
+    <footer class="bg-slate-100 dark:bg-slate-950 py-12 mt-16 border-t border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <img src="https://i.imgur.com/wNPXExU.png" alt="CMC" class="h-8 mx-auto mb-4 opacity-75 grayscale hover:grayscale-0 transition-all">
+            <p class="text-slate-500 text-sm">© 2025 Centro Médico Carrillo - Compromiso con la Igualdad.</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- Gestión de Temas ---
+        const themeToggle = document.getElementById('theme-toggle');
+        const sunIcon = document.getElementById('sun-icon');
+        const moonIcon = document.getElementById('moon-icon');
+        const htmlElement = document.documentElement;
+
+        function setTheme(isDark) {
+            if (isDark) {
+                htmlElement.classList.add('dark');
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                htmlElement.classList.remove('dark');
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const isNowDark = !htmlElement.classList.contains('dark');
+            setTheme(isNowDark);
+        });
+
+        // Inicialización tras cargar el DOM
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            setTheme(savedTheme === 'dark');
+        });
+
+        // --- Barra de Progreso ---
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            const pb = document.getElementById('progress-bar');
+            if (pb) pb.style.width = scrolled + "%";
+
+            // Visibilidad Volver Arriba
+            const btt = document.getElementById('back-to-top');
+            if (btt) btt.style.display = winScroll > 500 ? 'block' : 'none';
+        });
+
+        // --- Scroll Suave ---
+        document.getElementById('back-to-top')?.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // --- Observador para TOC ---
+        const sections = document.querySelectorAll('section');
+        const tocLinks = document.querySelectorAll('.toc-link');
+
+        const observerOptions = {
+            root: null,
+            rootMargin: '-10% 0px -70% 0px',
+            threshold: 0
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const id = entry.target.getAttribute('id');
+                    tocLinks.forEach(link => {
+                        link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+                    });
+                }
+            });
+        }, observerOptions);
+
+        sections.forEach(section => observer.observe(section));
+
+        // --- Búsqueda ---
+        const searchInput = document.getElementById('search-input');
+        searchInput?.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            sections.forEach(section => {
+                const text = section.innerText.toLowerCase();
+                section.style.display = text.includes(term) ? 'block' : 'none';
+            });
+        });
+
+        // --- Menú Móvil ---
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileDrawer = document.getElementById('mobile-drawer');
+        const mobileOverlay = document.getElementById('mobile-overlay');
+        const closeDrawer = document.getElementById('close-drawer');
+        const mobileNavContainer = document.getElementById('mobile-nav-links');
+
+        function updateMobileNav() {
+            if (!mobileNavContainer) return;
+            mobileNavContainer.innerHTML = '';
+            document.querySelectorAll('aside nav a').forEach(link => {
+                const clone = link.cloneNode(true);
+                clone.className = "block px-4 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-all dark:text-slate-300";
+                clone.addEventListener('click', () => closeMenu());
+                mobileNavContainer.appendChild(clone);
+            });
+        }
+        updateMobileNav();
+
+        function openMenu() {
+            mobileDrawer?.classList.remove('-translate-x-full');
+            mobileOverlay?.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMenu() {
+            mobileDrawer?.classList.add('-translate-x-full');
+            mobileOverlay?.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        mobileBtn?.addEventListener('click', openMenu);
+        closeDrawer?.addEventListener('click', closeMenu);
+        mobileOverlay?.addEventListener('click', closeMenu);
+
+        // Navegación con teclado
+        tocLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                const targetId = link.getAttribute('href');
+                if (targetId.startsWith('#')) {
+                    e.preventDefault();
+                    document.querySelector(targetId)?.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>
